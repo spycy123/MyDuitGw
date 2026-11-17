@@ -1,4 +1,4 @@
-# MyDuitGw 💰
+# MyDuitGw
 > **Aplikasi Web Manajemen Keuangan Pribadi & Target Tabungan Modern**
 
 [![React](https://img.shields.io/badge/React-19-blue?logo=react)](https://react.dev/)
@@ -12,17 +12,17 @@
 
 ---
 
-## ✨ Fitur Unggulan
+## Fitur Unggulan
 
-* 📊 **Dashboard Finansial Realtime**: Ringkasan total saldo, pemasukan, pengeluaran, serta visualisasi tren 6 bulan terakhir menggunakan grafik area dan diagram proporsi pengeluaran per kategori.
-* 💸 **Manajemen Mutasi Transaksi**: Tambah, ubah, dan hapus transaksi dengan pengelompokan kategori (Gaji, Makanan, Tagihan, Hiburan, dll.) serta fitur pencarian dan filter cepat.
-* 🎯 **Target Tabungan (Savings Goals)**: Buat target finansial dengan target nominal dan tenggat waktu, serta fitur setor dana langsung yang otomatis mengalkulasi persentase progres.
-* 📑 **Laporan Rekap Bulanan**: Filter transaksi per bulan dengan kalkulasi selisih kas bersih (*net cash flow*) dan ringkasan siap cetak / ekspor.
-* 🔒 **Autentikasi Aman & Isolasi Data**: Sistem registrasi & login menggunakan Supabase Auth (JWT) dengan penegakan keamanan *Row Level Security (RLS)* di level database PostgreSQL.
+* **Dashboard Finansial Realtime**: Ringkasan total saldo, pemasukan, pengeluaran, serta visualisasi tren 6 bulan terakhir menggunakan grafik area dan diagram proporsi pengeluaran per kategori.
+* **Manajemen Mutasi Transaksi**: Tambah, ubah, dan hapus transaksi dengan pengelompokan kategori (Gaji, Makanan, Tagihan, Hiburan, dll.) serta fitur pencarian dan filter cepat.
+* **Target Tabungan (Savings Goals)**: Buat target finansial dengan target nominal dan tenggat waktu, serta fitur setor dana langsung yang otomatis mengalkulasi persentase progres.
+* **Laporan Rekap Bulanan**: Filter transaksi per bulan dengan kalkulasi selisih kas bersih (*net cash flow*) dan ringkasan siap cetak / ekspor.
+* **Autentikasi Aman & Isolasi Data**: Sistem registrasi & login menggunakan Supabase Auth (JWT) dengan penegakan keamanan *Row Level Security (RLS)* di level database PostgreSQL.
 
 ---
 
-## 🏗️ Struktur Organisasi Folder
+## Struktur Organisasi Folder
 
 Repositori ini telah distrukturisasi secara rapi dan modular sesuai standar rekayasa perangkat lunak:
 
@@ -73,7 +73,7 @@ MyDuitGw/
 
 ---
 
-## ⚡ Tumpukan Teknologi (Tech Stack)
+## Tumpukan Teknologi (Tech Stack)
 
 | Kategori | Teknologi | Kegunaan |
 | :--- | :--- | :--- |
@@ -87,7 +87,7 @@ MyDuitGw/
 
 ---
 
-## 🚀 Panduan Memulai Cepat (Getting Started)
+## Panduan Memulai Cepat (Getting Started)
 
 ### 1. Prasyarat Sistem
 * [Node.js](https://nodejs.org/) versi 18 atau 20+
@@ -128,7 +128,7 @@ Buka browser pada alamat `http://localhost:5173`.
 
 ---
 
-## 🛠️ Perintah Pengembangan (Scripts)
+## Perintah Pengembangan (Scripts)
 
 | Perintah | Deskripsi |
 | :--- | :--- |
@@ -139,19 +139,19 @@ Buka browser pada alamat `http://localhost:5173`.
 
 ---
 
-## 👥 Dokumentasi Peran & Modul Teknis
+## Dokumentasi Peran & Modul Teknis
 
 Setiap peran dalam siklus pengembangan perangkat lunak memiliki dokumentasi detail di foldernya:
 
-* 🎨 **UI / UX Designer**: [ui-ux/README.md](./ui-ux/README.md) & [ui-ux/design-system.md](./ui-ux/design-system.md)
-* 🗄️ **Database Administrator**: [database/README.md](./database/README.md) & [database/erd.md](./database/erd.md)
-* ⚙️ **Backend Engineer**: [backend/README.md](./backend/README.md) & [backend/api-spec.md](./backend/api-spec.md)
-* 🧪 **QA Engineer**: [qa/README.md](./qa/README.md) & [qa/test-matrix.md](./qa/test-matrix.md)
-* 🚀 **DevOps Engineer**: [devops/README.md](./devops/README.md) & [devops/deployment-guide.md](./devops/deployment-guide.md)
-* 💻 **Frontend Engineer**: [frontend/README.md](./frontend/README.md)
+* **UI / UX Designer**: [ui-ux/README.md](./ui-ux/README.md) & [ui-ux/design-system.md](./ui-ux/design-system.md)
+* **Database Administrator**: [database/README.md](./database/README.md) & [database/erd.md](./database/erd.md)
+* **Backend Engineer**: [backend/README.md](./backend/README.md) & [backend/api-spec.md](./backend/api-spec.md)
+* **QA Engineer**: [qa/README.md](./qa/README.md) & [qa/test-matrix.md](./qa/test-matrix.md)
+* **DevOps Engineer**: [devops/README.md](./devops/README.md) & [devops/deployment-guide.md](./devops/deployment-guide.md)
+* **Frontend Engineer**: [frontend/README.md](./frontend/README.md)
 
 ---
 
-## 📄 Lisensi
+## Lisensi
 
 Proyek ini dikembangkan untuk kebutuhan manajemen finansial personal dan pembelajaran rekayasa perangkat lunak.
