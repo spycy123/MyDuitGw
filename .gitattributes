@@ -1,0 +1,2 @@
+# Normalisasi line ending agar diff tetap bersih di Linux maupun Windows.
+* text=auto eol=lf

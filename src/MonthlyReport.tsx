@@ -19,6 +19,7 @@ import {
   YAxis
 } from 'recharts'
 import { supabase } from './lib/supabase'
+import { downloadCsv } from './lib/csv'
 
 type Transaction = {
   id: string
@@ -61,6 +62,11 @@ export default function MonthlyReport() {
     let active = true
 
     async function load() {
+      if (!month) {
+        setLoading(false)
+        return
+      }
+
       setLoading(true)
       setError('')
 
@@ -165,21 +171,7 @@ export default function MonthlyReport() {
       ])
     ]
 
-    const csv = rows
-      .map(r =>
-        r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
-      )
-      .join('\r\n')
-
-    const url = URL.createObjectURL(
-      new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-    )
-
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `laporan-keuangan-${month}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadCsv(`laporan-keuangan-${month}.csv`, rows)
   }
 
   return (
@@ -207,7 +199,9 @@ export default function MonthlyReport() {
           id="report-month"
           type="month"
           value={month}
-          onChange={e => setMonth(e.target.value)}
+          onChange={e => {
+            if (e.target.value) setMonth(e.target.value)
+          }}
         />
         <span>{label}</span>
       </div>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import {
@@ -11,6 +11,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts'
 import { supabase } from './lib/supabase'
+import { downloadCsv } from './lib/csv'
 import MonthlyReport from './MonthlyReport'
 
 type Tab = 'dashboard' | 'transactions' | 'savings' | 'reports'
@@ -109,29 +110,17 @@ export default function App() {
   const [contributeGoal, setContributeGoal] = useState<Goal | null>(null)
   const [contributeAmount, setContributeAmount] = useState('')
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data, error: e }) => {
-      if (e) setError(e.message)
-      setSession(data.session)
-      setAuthLoading(false)
-    })
+  const dataRequestId = useRef(0)
 
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s)
-      setAuthLoading(false)
-    })
-
-    return () => subscription.unsubscribe()
+  const clearData = useCallback(() => {
+    dataRequestId.current += 1
+    setTransactions([])
+    setGoals([])
+    setLoading(false)
   }, [])
 
-  const loadData = useCallback(async () => {
-    if (!session?.user.id) {
-      setTransactions([])
-      setGoals([])
-      return
-    }
+  const loadData = useCallback(async (userId: string) => {
+    const requestId = ++dataRequestId.current
 
     setLoading(true)
     setError('')
@@ -141,34 +130,69 @@ export default function App() {
         supabase
           .from('transactions')
           .select('*')
+          .eq('user_id', userId)
           .order('transaction_date', { ascending: false })
           .order('created_at', { ascending: false }),
         supabase
           .from('savings_goals')
           .select('*')
+          .eq('user_id', userId)
           .order('created_at', { ascending: false })
       ])
 
       if (tx.error) throw tx.error
       if (g.error) throw g.error
 
+      // Abaikan respons lama jika user sudah berganti atau logout.
+      if (requestId !== dataRequestId.current) return
+
       setTransactions((tx.data ?? []) as Transaction[])
       setGoals((g.data ?? []) as Goal[])
     } catch (e) {
-      setError(message(e))
+      if (requestId === dataRequestId.current) setError(message(e))
     } finally {
-      setLoading(false)
+      if (requestId === dataRequestId.current) setLoading(false)
     }
-  }, [session?.user.id])
+  }, [])
 
   useEffect(() => {
-    if (session?.user.id) {
-      void loadData()
-    } else {
-      setTransactions([])
-      setGoals([])
+    let active = true
+
+    supabase.auth.getSession().then(({ data, error: e }) => {
+      if (!active) return
+
+      if (e) setError(e.message)
+      setSession(data.session)
+      setAuthLoading(false)
+
+      if (data.session) void loadData(data.session.user.id)
+      else clearData()
+    })
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((event, s) => {
+      if (!active) return
+
+      setSession(s)
+      setAuthLoading(false)
+
+      // Sesi awal sudah ditangani getSession di atas.
+      if (event === 'INITIAL_SESSION') return
+
+      if (!s) {
+        clearData()
+      } else if (event === 'SIGNED_IN') {
+        clearData()
+        void loadData(s.user.id)
+      }
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
     }
-  }, [session?.user.id, loadData])
+  }, [clearData, loadData])
 
   const summary = useMemo(() => {
     const income = transactions
@@ -334,7 +358,7 @@ export default function App() {
 
       setTxModal(false)
       setNotice(editTx ? 'Transaksi diperbarui.' : 'Transaksi ditambahkan.')
-      await loadData()
+      await loadData(session.user.id)
     } catch (e2) {
       setError(message(e2))
     } finally {
@@ -358,12 +382,12 @@ export default function App() {
       setError(e.message)
     } else {
       setNotice('Transaksi dihapus.')
-      await loadData()
+      await loadData(session.user.id)
     }
   }
 
   function exportCsv(items: Transaction[], filename: string) {
-    const rows = [
+    downloadCsv(filename, [
       ['Tanggal', 'Nama Transaksi', 'Kategori', 'Jenis', 'Nominal'],
       ...items.map(t => [
         t.transaction_date,
@@ -372,23 +396,7 @@ export default function App() {
         t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
         t.amount
       ])
-    ]
-
-    const csv = rows
-      .map(r =>
-        r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')
-      )
-      .join('\r\n')
-
-    const url = URL.createObjectURL(
-      new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-    )
-
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    a.click()
-    URL.revokeObjectURL(url)
+    ])
   }
 
   function newGoal() {
@@ -451,7 +459,7 @@ export default function App() {
 
       setGoalModal(false)
       setNotice(editGoal ? 'Target diperbarui.' : 'Target tabungan dibuat.')
-      await loadData()
+      await loadData(session.user.id)
     } catch (e) {
       setError(message(e))
     } finally {
@@ -475,7 +483,7 @@ export default function App() {
       setError(e.message)
     } else {
       setNotice('Target tabungan dihapus.')
-      await loadData()
+      await loadData(session.user.id)
     }
   }
 
@@ -507,7 +515,7 @@ export default function App() {
       setContributeGoal(null)
       setContributeAmount('')
       setNotice('Tabungan berhasil ditambahkan.')
-      await loadData()
+      await loadData(session.user.id)
     } catch (e2) {
       setError(message(e2))
     } finally {
