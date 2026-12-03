@@ -239,6 +239,29 @@ export default function App() {
     [transactions]
   )
 
+  const currentMonth = monthly[monthly.length - 1] ?? {
+    month: '',
+    Pemasukan: 0,
+    Pengeluaran: 0
+  }
+  const monthNet = currentMonth.Pemasukan - currentMonth.Pengeluaran
+  const monthLabel = new Date().toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric'
+  })
+
+  const goalTotals = goals.reduce(
+    (totals, goal) => ({
+      saved: totals.saved + Number(goal.saved_amount),
+      target: totals.target + Number(goal.target_amount)
+    }),
+    { saved: 0, target: 0 }
+  )
+  const goalProgress =
+    goalTotals.target > 0
+      ? Math.min(100, (goalTotals.saved / goalTotals.target) * 100)
+      : 0
+
   const expensesByCategory = useMemo(() => {
     const map = new Map<string, number>()
 
@@ -526,7 +549,7 @@ export default function App() {
   if (authLoading) {
     return (
       <div className="screen-center">
-        <LoaderCircle className="spinner" size={32} />
+        <LoaderCircle className="spinner" size={32} aria-hidden="true" />
         <p>Memuat MyDuitGw...</p>
       </div>
     )
@@ -536,7 +559,7 @@ export default function App() {
     return (
       <div className="auth-layout">
         <div className="auth-decoration">
-          <div className="brand-mark"><Wallet size={27} /></div>
+          <div className="brand-mark"><Wallet size={27} aria-hidden="true" /></div>
           <span className="eyebrow">ATUR UANG, ATUR MASA DEPAN</span>
           <h1>Keuangan lebih rapi, hidup lebih tenang.</h1>
           <p>
@@ -552,7 +575,7 @@ export default function App() {
 
         <div className="auth-form-wrap">
           <form className="auth-card" onSubmit={authSubmit}>
-            <div className="brand-mark small"><Wallet size={22} /></div>
+            <div className="brand-mark small"><Wallet size={22} aria-hidden="true" /></div>
             <h2>{authMode === 'login' ? 'Selamat datang!' : 'Buat akun baru'}</h2>
             <p className="muted">
               {authMode === 'login'
@@ -618,23 +641,71 @@ export default function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <div className="brand-mark"><Wallet size={23} /></div>
-          <div><b>MyDuitGw</b><span>Personal Finance</span></div>
+          <div className="brand-mark"><Wallet size={22} aria-hidden="true" /></div>
+          <div>
+            <b>MyDuit<span className="brand-highlight">Gw</span></b>
+            <span className="brand-tagline">Buku kas pribadi</span>
+          </div>
         </div>
 
-        <p className="nav-label">MENU UTAMA</p>
-        <nav className="side-nav">
-          <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>
-            <LayoutDashboard size={19} /> Dashboard
+        <div className="sidebar-balance">
+          <div className="balance-head">
+            <span>Arus kas {monthLabel}</span>
+            <span className={`balance-state ${monthNet < 0 ? 'negative' : ''}`}>
+              {monthNet < 0 ? 'Defisit' : monthNet > 0 ? 'Surplus' : 'Seimbang'}
+            </span>
+          </div>
+          <strong title={money(monthNet)}>{money(monthNet)}</strong>
+          <div className="balance-split">
+            <div>
+              <small><i /> Masuk</small>
+              <b title={money(currentMonth.Pemasukan)}>{money(currentMonth.Pemasukan)}</b>
+            </div>
+            <div className="out">
+              <small><i /> Keluar</small>
+              <b title={money(currentMonth.Pengeluaran)}>{money(currentMonth.Pengeluaran)}</b>
+            </div>
+          </div>
+        </div>
+
+        <p className="nav-label">Menu</p>
+        <nav className="side-nav" aria-label="Navigasi utama">
+          <button
+            type="button"
+            className={tab === 'dashboard' ? 'active' : ''}
+            aria-current={tab === 'dashboard' ? 'page' : undefined}
+            onClick={() => setTab('dashboard')}
+          >
+            <LayoutDashboard size={19} aria-hidden="true" />
+            <span>Dashboard</span>
           </button>
-          <button className={tab === 'transactions' ? 'active' : ''} onClick={() => setTab('transactions')}>
-            <ArrowLeftRight size={19} /> Transaksi
+          <button
+            type="button"
+            className={tab === 'transactions' ? 'active' : ''}
+            aria-current={tab === 'transactions' ? 'page' : undefined}
+            onClick={() => setTab('transactions')}
+          >
+            <ArrowLeftRight size={19} aria-hidden="true" />
+            <span>Transaksi</span>
           </button>
-          <button className={tab === 'savings' ? 'active' : ''} onClick={() => setTab('savings')}>
-            <PiggyBank size={19} /> Target Tabungan
+          <button
+            type="button"
+            className={tab === 'savings' ? 'active' : ''}
+            aria-current={tab === 'savings' ? 'page' : undefined}
+            onClick={() => setTab('savings')}
+          >
+            <PiggyBank size={19} aria-hidden="true" />
+            <span>Target Tabungan</span>
+            {goals.length > 0 && <span className="nav-count" aria-hidden="true">{goals.length}</span>}
           </button>
-          <button className={tab === 'reports' ? 'active' : ''} onClick={() => setTab('reports')}>
-            <FileText size={19} /> Laporan Bulanan
+          <button
+            type="button"
+            className={tab === 'reports' ? 'active' : ''}
+            aria-current={tab === 'reports' ? 'page' : undefined}
+            onClick={() => setTab('reports')}
+          >
+            <FileText size={19} aria-hidden="true" />
+            <span>Laporan Bulanan</span>
           </button>
         </nav>
 
@@ -646,8 +717,14 @@ export default function App() {
               <span title={session.user.email}>{session.user.email}</span>
             </div>
           </div>
-          <button className="logout-button" onClick={() => void logout()}>
-            <LogOut size={17} /> Keluar
+          <button
+            className="logout-button"
+            type="button"
+            onClick={() => void logout()}
+            aria-label="Keluar dari akun"
+          >
+            <LogOut size={17} aria-hidden="true" />
+            <span>Keluar</span>
           </button>
         </div>
       </aside>
@@ -655,7 +732,7 @@ export default function App() {
       <main className="main-area">
         <header className="topbar">
           <div>
-            <span className="eyebrow">PERSONAL FINANCE TRACKER</span>
+            <span className="eyebrow">Buku kas pribadi</span>
             <h1>
               {tab === 'dashboard'
                 ? 'Dashboard'
@@ -667,47 +744,56 @@ export default function App() {
             </h1>
           </div>
           <div className="topbar-actions">
-            <span className="today-label"><CalendarDays size={16} /> {dateLabel(today())}</span>
-            <button className="primary" onClick={newTx}><Plus size={17} /> Tambah Transaksi</button>
+            <span className="today-label"><CalendarDays size={16} aria-hidden="true" /> {dateLabel(today())}</span>
+            {tab === 'savings' ? (
+              <button className="primary" type="button" onClick={newGoal}><Plus size={17} aria-hidden="true" /> Tambah Target</button>
+            ) : (
+              <button className="primary" type="button" onClick={newTx}><Plus size={17} aria-hidden="true" /> Tambah Transaksi</button>
+            )}
           </div>
         </header>
 
         {error && (
           <div className="alert error-alert page-alert">
             <span>{error}</span>
-            <button className="icon-btn" onClick={() => setError('')}><X size={17} /></button>
+            <button className="icon-btn" type="button" onClick={() => setError('')} aria-label="Tutup pesan kesalahan"><X size={17} aria-hidden="true" /></button>
           </div>
         )}
 
         {notice && (
           <div className="alert success-alert page-alert">
             <span>{notice}</span>
-            <button className="icon-btn" onClick={() => setNotice('')}><X size={17} /></button>
+            <button className="icon-btn" type="button" onClick={() => setNotice('')} aria-label="Tutup pesan"><X size={17} aria-hidden="true" /></button>
           </div>
         )}
 
         {loading && (
-          <div className="loading-line"><LoaderCircle size={16} className="spinner" /> Memuat data...</div>
+          <div className="loading-line"><LoaderCircle size={16} className="spinner" aria-hidden="true" /> Memuat data...</div>
         )}
 
         {tab === 'dashboard' && (
           <div className="content-stack">
-            <section className="welcome-banner">
-              <div>
-                <span>RINGKASAN KEUANGAN</span>
-                <h2>Halo, selamat datang kembali!</h2>
-                <p>Ini ringkasan kondisi keuanganmu berdasarkan semua transaksi.</p>
+            <section className="month-band">
+              <div className="month-band-copy">
+                <span className="month-band-label">Bulan ini</span>
+                <h2>Arus kas {monthLabel}</h2>
+                <p>Selisih pemasukan dan pengeluaran bulan berjalan, dihitung dari transaksi yang sudah dicatat.</p>
               </div>
-              <div className="welcome-icon"><Wallet size={37} /></div>
-              <div className="banner-decoration decoration-one" />
-              <div className="banner-decoration decoration-two" />
+              <div className="month-band-figure">
+                <small>Selisih bersih</small>
+                <strong className={monthNet < 0 ? 'negative' : ''}>{money(monthNet)}</strong>
+                <div className="month-band-split">
+                  <span><i /> Masuk {money(currentMonth.Pemasukan)}</span>
+                  <span className="out"><i /> Keluar {money(currentMonth.Pengeluaran)}</span>
+                </div>
+              </div>
             </section>
 
             <section className="stats-grid">
               <Stat label="Saldo Bersih" value={money(summary.balance)} icon={<Wallet size={20} />} tone="purple" />
               <Stat label="Total Pemasukan" value={money(summary.income)} icon={<ArrowDownCircle size={20} />} tone="green" />
               <Stat label="Total Pengeluaran" value={money(summary.expense)} icon={<ArrowUpCircle size={20} />} tone="red" />
-              <Stat label="Target Tabungan" value={String(goals.length)} icon={<Target size={20} />} tone="blue" />
+              <Stat label="Target Tabungan" value={String(goals.length)} icon={<Target size={20} />} tone="neutral" />
             </section>
 
             <section className="charts-grid">
@@ -805,36 +891,48 @@ export default function App() {
                 subtitle="Kelola pemasukan dan pengeluaran"
                 action={
                   <button className="secondary" onClick={() => exportCsv(filtered, `transaksi-${today()}.csv`)} disabled={!filtered.length}>
-                    <Download size={16} /> Export CSV
+                    <Download size={16} aria-hidden="true" /> Export CSV
                   </button>
                 }
               />
 
               <div className="filters">
-                <div className="search-box">
-                  <Search size={16} />
-                  <input placeholder="Cari transaksi atau kategori..." value={search} onChange={e => setSearch(e.target.value)} />
+                <div className="filter-field search-field">
+                  <label htmlFor="tx-search">Cari</label>
+                  <div className="search-box">
+                    <Search size={16} aria-hidden="true" />
+                    <input id="tx-search" placeholder="Nama atau kategori..." value={search} onChange={e => setSearch(e.target.value)} />
+                  </div>
                 </div>
 
-                <select value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
-                  <option value="all">Semua jenis</option>
-                  <option value="income">Pemasukan</option>
-                  <option value="expense">Pengeluaran</option>
-                </select>
-
-                <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
-                  <option value="all">Semua kategori</option>
-                  {Array.from(new Set(transactions.map(t => t.category))).sort().map(c => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-
-                <div className="month-input">
-                  <CalendarDays size={16} />
-                  <input type="month" value={monthFilter} onChange={e => setMonthFilter(e.target.value)} />
+                <div className="filter-field">
+                  <label htmlFor="tx-type">Jenis</label>
+                  <select id="tx-type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+                    <option value="all">Semua jenis</option>
+                    <option value="income">Pemasukan</option>
+                    <option value="expense">Pengeluaran</option>
+                  </select>
                 </div>
 
-                <button className="text-action" onClick={() => {
+                <div className="filter-field">
+                  <label htmlFor="tx-category">Kategori</label>
+                  <select id="tx-category" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+                    <option value="all">Semua kategori</option>
+                    {Array.from(new Set(transactions.map(t => t.category))).sort().map(c => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="filter-field">
+                  <label htmlFor="tx-month">Bulan</label>
+                  <div className="month-input">
+                    <CalendarDays size={16} aria-hidden="true" />
+                    <input id="tx-month" type="month" value={monthFilter} onChange={e => setMonthFilter(e.target.value)} />
+                  </div>
+                </div>
+
+                <button type="button" className="text-action" onClick={() => {
                   setSearch('')
                   setTypeFilter('all')
                   setCategoryFilter('all')
@@ -849,21 +947,34 @@ export default function App() {
 
         {tab === 'savings' && (
           <div className="content-stack">
-            <section className="savings-banner">
-              <Target size={30} />
-              <div>
-                <span>Total Target Tabungan</span>
-                <h3>{goals.length} target</h3>
-                <p>Terus sisihkan uang untuk mencapai tujuanmu.</p>
-              </div>
-            </section>
+            {goals.length > 0 && (
+              <section className="savings-banner">
+                <div className="savings-banner-icon">
+                  <Target size={26} aria-hidden="true" />
+                </div>
+                <div className="savings-banner-copy">
+                  <span>Tabungan terkumpul</span>
+                  <h2>{money(goalTotals.saved)}</h2>
+                  <p>dari {money(goalTotals.target)} di {goals.length} target aktif</p>
+                </div>
+                <div className="savings-banner-progress">
+                  <div className="savings-banner-label">
+                    <span>Total progres</span>
+                    <b>{goalProgress.toFixed(1)}%</b>
+                  </div>
+                  <div className="progress-track">
+                    <div style={{ width: `${goalProgress}%` }} />
+                  </div>
+                </div>
+              </section>
+            )}
 
             {goals.length === 0 ? (
               <section className="panel empty-goals">
-                <PiggyBank size={42} />
-                <h3>Belum ada target tabungan</h3>
+                <PiggyBank size={42} aria-hidden="true" />
+                <h2>Belum ada target tabungan</h2>
                 <p>Buat target pertamamu dan pantau perkembangannya.</p>
-                <button className="primary" onClick={newGoal}><Plus size={17} /> Buat Target</button>
+                <button className="primary" type="button" onClick={newGoal}><Plus size={17} aria-hidden="true" /> Buat Target</button>
               </section>
             ) : (
               <section className="goals-grid">
@@ -875,15 +986,15 @@ export default function App() {
                   return (
                     <article className="panel goal-card" key={g.id}>
                       <div className="goal-top">
-                        <div className="goal-icon"><PiggyBank /></div>
+                        <div className="goal-icon"><PiggyBank aria-hidden="true" /></div>
                         <div className="row-actions">
-                          <button className="icon-btn" onClick={() => editGoalForm(g)} aria-label="Edit target"><Pencil size={16} /></button>
-                          <button className="icon-btn danger" onClick={() => void deleteGoal(g)} aria-label="Hapus target"><Trash2 size={16} /></button>
+                          <button className="icon-btn" onClick={() => editGoalForm(g)} aria-label="Edit target"><Pencil size={16} aria-hidden="true" /></button>
+                          <button className="icon-btn danger" onClick={() => void deleteGoal(g)} aria-label="Hapus target"><Trash2 size={16} aria-hidden="true" /></button>
                         </div>
                       </div>
 
                       <h3>{g.title}</h3>
-                      {g.deadline && <p className="muted"><CalendarDays size={14} /> Target: {dateLabel(g.deadline)}</p>}
+                      {g.deadline && <p className="muted"><CalendarDays size={14} aria-hidden="true" /> Target: {dateLabel(g.deadline)}</p>}
 
                       <div className="progress-label"><span>Progress</span><b>{progress.toFixed(1)}%</b></div>
                       <div className="progress-track"><div style={{ width: `${progress}%` }} /></div>
@@ -903,7 +1014,7 @@ export default function App() {
                           setContributeAmount('')
                         }}
                       >
-                        <Plus size={16} /> Tambah Tabungan
+                        <Plus size={16} aria-hidden="true" /> Tambah Tabungan
                       </button>
                     </article>
                   )
@@ -923,25 +1034,25 @@ export default function App() {
           onClose={() => setTxModal(false)}
         >
           <form className="form-stack" onSubmit={saveTx}>
-            <label>Nama transaksi</label>
-            <input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} required placeholder="Contoh: Gaji bulanan" />
+            <label htmlFor="tx-title">Nama transaksi</label>
+            <input id="tx-title" value={title} onChange={e => setTitle(e.target.value)} maxLength={120} required placeholder="Contoh: Gaji bulanan" />
 
             <label>Jenis transaksi</label>
-            <div className="type-switch">
-              <button type="button" className={type === 'income' ? 'selected income' : ''} onClick={() => { setType('income'); setCategory('Gaji') }}>Pemasukan</button>
-              <button type="button" className={type === 'expense' ? 'selected expense' : ''} onClick={() => { setType('expense'); setCategory('Lainnya') }}>Pengeluaran</button>
+            <div className="type-switch" role="group" aria-label="Jenis transaksi">
+              <button type="button" className={type === 'income' ? 'selected income' : ''} aria-pressed={type === 'income'} onClick={() => { setType('income'); setCategory('Gaji') }}>Pemasukan</button>
+              <button type="button" className={type === 'expense' ? 'selected expense' : ''} aria-pressed={type === 'expense'} onClick={() => { setType('expense'); setCategory('Lainnya') }}>Pengeluaran</button>
             </div>
 
-            <label>Nominal (Rp)</label>
-            <input type="number" min="1" step="1" value={amount} onChange={e => setAmount(e.target.value)} required placeholder="150000" />
+            <label htmlFor="tx-amount">Nominal (Rp)</label>
+            <input id="tx-amount" type="number" min="1" step="1" value={amount} onChange={e => setAmount(e.target.value)} required placeholder="150000" />
 
-            <label>Kategori</label>
-            <select value={category} onChange={e => setCategory(e.target.value)}>
+            <label htmlFor="tx-category">Kategori</label>
+            <select id="tx-category" value={category} onChange={e => setCategory(e.target.value)}>
               {CATEGORIES.map(c => <option key={c}>{c}</option>)}
             </select>
 
-            <label>Tanggal</label>
-            <input type="date" value={txDate} onChange={e => setTxDate(e.target.value)} required />
+            <label htmlFor="tx-date">Tanggal</label>
+            <input id="tx-date" type="date" value={txDate} onChange={e => setTxDate(e.target.value)} required />
 
             <div className="modal-actions">
               <button type="button" className="secondary" onClick={() => setTxModal(false)}>Batal</button>
@@ -958,17 +1069,17 @@ export default function App() {
           onClose={() => setGoalModal(false)}
         >
           <form className="form-stack" onSubmit={saveGoal}>
-            <label>Nama target</label>
-            <input value={goalTitle} onChange={e => setGoalTitle(e.target.value)} maxLength={120} required placeholder="Contoh: Beli laptop" />
+            <label htmlFor="goal-title">Nama target</label>
+            <input id="goal-title" value={goalTitle} onChange={e => setGoalTitle(e.target.value)} maxLength={120} required placeholder="Contoh: Beli laptop" />
 
-            <label>Nominal target (Rp)</label>
-            <input type="number" min="1" value={goalTarget} onChange={e => setGoalTarget(e.target.value)} required />
+            <label htmlFor="goal-target">Nominal target (Rp)</label>
+            <input id="goal-target" type="number" min="1" value={goalTarget} onChange={e => setGoalTarget(e.target.value)} required />
 
-            <label>Tabungan saat ini (Rp)</label>
-            <input type="number" min="0" value={goalSaved} onChange={e => setGoalSaved(e.target.value)} required />
+            <label htmlFor="goal-saved">Tabungan saat ini (Rp)</label>
+            <input id="goal-saved" type="number" min="0" value={goalSaved} onChange={e => setGoalSaved(e.target.value)} required />
 
-            <label>Tenggat (opsional)</label>
-            <input type="date" value={goalDeadline} onChange={e => setGoalDeadline(e.target.value)} />
+            <label htmlFor="goal-deadline">Tenggat (opsional)</label>
+            <input id="goal-deadline" type="date" value={goalDeadline} onChange={e => setGoalDeadline(e.target.value)} />
 
             <div className="modal-actions">
               <button type="button" className="secondary" onClick={() => setGoalModal(false)}>Batal</button>
@@ -985,8 +1096,8 @@ export default function App() {
           onClose={() => setContributeGoal(null)}
         >
           <form className="form-stack" onSubmit={addContribution}>
-            <label>Nominal tambahan (Rp)</label>
-            <input type="number" min="1" value={contributeAmount} onChange={e => setContributeAmount(e.target.value)} required placeholder="250000" />
+            <label htmlFor="contribution-amount">Nominal tambahan (Rp)</label>
+            <input id="contribution-amount" type="number" min="1" value={contributeAmount} onChange={e => setContributeAmount(e.target.value)} required placeholder="250000" />
             <p className="muted">Tabungan saat ini: {money(Number(contributeGoal.saved_amount))}</p>
 
             <div className="modal-actions">
@@ -1005,7 +1116,7 @@ function Stat({ label, value, icon, tone }: { label: string; value: string; icon
     <article className="stat-card">
       <div className="stat-top">
         <span>{label}</span>
-        {icon && <div className={`stat-icon ${tone}`}>{icon}</div>}
+        {icon && <div className={`stat-icon ${tone}`} aria-hidden="true">{icon}</div>}
       </div>
       <strong>{value}</strong>
     </article>
@@ -1015,7 +1126,7 @@ function Stat({ label, value, icon, tone }: { label: string; value: string; icon
 function PanelHeading({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
   return (
     <div className="panel-heading">
-      <div><h3>{title}</h3><p>{subtitle}</p></div>
+      <div><h2>{title}</h2><p>{subtitle}</p></div>
       {action}
     </div>
   )
@@ -1046,15 +1157,20 @@ function TransactionTable({
         <tbody>
           {items.map(t => (
             <tr key={t.id}>
-              <td>{dateLabel(t.transaction_date)}</td>
-              <td className="strong-cell">{t.title}</td>
-              <td>{t.category}</td>
-              <td><span className={`type-badge ${t.type}`}>{t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span></td>
-              <td className={`right amount ${t.type}`}>{t.type === 'income' ? '+' : '−'}{money(Number(t.amount))}</td>
-              <td>
+              <td className="cell-date">{dateLabel(t.transaction_date)}</td>
+              <td className="strong-cell cell-title">
+                <span className="tx-title">{t.title}</span>
+                <span className="tx-meta">
+                  {dateLabel(t.transaction_date)} · {t.category} · {t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+                </span>
+              </td>
+              <td className="cell-category">{t.category}</td>
+              <td className="cell-type"><span className={`type-badge ${t.type}`}>{t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span></td>
+              <td className={`right amount cell-amount ${t.type}`}>{t.type === 'income' ? '+' : '−'}{money(Number(t.amount))}</td>
+              <td className="cell-actions">
                 <div className="row-actions">
-                  <button className="icon-btn" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`}><Pencil size={15} /></button>
-                  <button className="icon-btn danger" onClick={() => onDelete(t)} aria-label={`Hapus ${t.title}`}><Trash2 size={15} /></button>
+                  <button className="icon-btn" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`}><Pencil size={15} aria-hidden="true" /></button>
+                  <button className="icon-btn danger" onClick={() => onDelete(t)} aria-label={`Hapus ${t.title}`}><Trash2 size={15} aria-hidden="true" /></button>
                 </div>
               </td>
             </tr>
@@ -1073,12 +1189,69 @@ function Modal({
   onClose: () => void
   children: ReactNode
 }) {
+  const cardRef = useRef<HTMLElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    const card = cardRef.current
+    const focusables = () =>
+      Array.from(
+        card?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]'
+        ) ?? []
+      )
+
+    focusables()[0]?.focus()
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCloseRef.current()
+        return
+      }
+
+      if (e.key !== 'Tab') return
+
+      const list = focusables()
+      if (!list.length) return
+
+      const first = list[0]
+      const last = list[list.length - 1]
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      previous?.focus()
+    }
+  }, [])
+
   return (
     <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
-      <section className="modal-card" role="dialog" aria-modal="true">
+      <section
+        className="modal-card"
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
         <div className="modal-heading">
-          <div><h3>{title}</h3><p>{subtitle}</p></div>
-          <button className="icon-btn" onClick={onClose} aria-label="Tutup"><X size={19} /></button>
+          <div><h3 id="modal-title">{title}</h3><p>{subtitle}</p></div>
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Tutup"><X size={19} aria-hidden="true" /></button>
         </div>
         {children}
       </section>

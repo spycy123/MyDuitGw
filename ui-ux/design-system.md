@@ -4,14 +4,25 @@ Panduan visual, token desain, dan aturan antarmuka pengguna untuk aplikasi **MyD
 
 ---
 
+## 0. Arah Visual
+
+MyDuitGw memakai bahasa visual "buku kas": rail navigasi gelap seperti sampul buku, permukaan konten terang seperti kertas, dan angka finansial memakai numeral tabular agar mudah dibandingkan. Fokus utama setiap layar adalah ringkasan arus kas, bukan dekorasi.
+
+* **Dial**: ENERGY 2 / RHYTHM 2 / MOTION 1
+* **Rail gelap** memisahkan navigasi dari konten finansial dan membuat status aktif lebih jelas.
+* **Garis ledger** yang samar hanya muncul di area ringkasan dan panel autentikasi untuk menguatkan identitas buku kas.
+
+---
+
 ## 1. Tipografi
-* **Font Family**: `'Inter', sans-serif`
+* **Font Family**: `'Plus Jakarta Sans', sans-serif` (typeface karya desainer Indonesia, dipilih karena karakternya ramah dan tetap tegas untuk angka finansial)
 * **Hierarchy**:
-  * Heading 1 (App Title / Total Balance): `28px - 32px`, font-weight: `800` (Extra Bold)
+  * Heading 1 (App Title / Total Balance): `26px - 28px`, font-weight: `800` (Extra Bold)
   * Heading 2 (Section Title / Stat Numbers): `20px - 24px`, font-weight: `700` (Bold)
-  * Heading 3 (Card Title / Modal Header): `16px - 18px`, font-weight: `600` (Semi Bold)
-  * Body Text (Descriptions, Labels): `14px`, font-weight: `400` / `500`
-  * Small Text (Timestamps, Metadata): `12px`, font-weight: `400`
+  * Heading 3 (Card Title / Modal Header): `15px - 18px`, font-weight: `600` / `700`
+  * Body Text (Descriptions, Labels): `12px - 14px`, font-weight: `400` / `500`
+  * Small Text (Timestamps, Metadata): `10px - 12px`, font-weight: `400` / `600`
+* **Numeral**: nominal uang memakai `font-variant-numeric: tabular-nums` agar digit sejajar.
 
 ---
 
@@ -22,11 +33,15 @@ Panduan visual, token desain, dan aturan antarmuka pengguna untuk aplikasi **MyD
 | :--- | :--- | :--- |
 | `--purple` | `#7C3AED` | Warna aksen utama (Primary CTA, Active Navigation) |
 | `--purple-dark` | `#6D28D9` | State Hover tombol utama |
-| `--background` | `#F7F7FB` | Latar belakang kanvas aplikasi |
+| `--background` | `#F4F2F8` | Latar belakang kanvas aplikasi |
 | `--card` | `#FFFFFF` | Latar belakang kartu komponen dan modal |
-| `--text-main` | `#242238` | Warna teks utama dan judul |
-| `--muted` | `#85849A` | Teks sekunder, label pembantu, placeholder |
-| `--border` | `#E9E7F1` | Garis tepi komponen input dan pembatas kartu |
+| `--text-main` | `#221F33` | Warna teks utama dan judul |
+| `--muted` | `#6B687C` | Teks sekunder, label pembantu, placeholder |
+| `--border` | `#E7E4EF` | Garis tepi komponen input dan pembatas kartu |
+| `--ink` | `#171321` | Latar rail navigasi dan ringkasan arus kas |
+| `--ink-2` | `#211B33` | Permukaan sekunder di dalam rail |
+| `--ink-line` | `#332B4A` | Garis pemisah di dalam rail |
+| `--sidebar-text` | `#A9A2BD` | Teks navigasi yang tidak aktif |
 
 ### Semantic / Financial Indicators
 | Kategori | Nilai Hex | Penggunaan |
@@ -52,13 +67,14 @@ Digunakan pada visualisasi Pie Chart dan Area Chart:
 
 ### Tombol (Buttons)
 * **Primary Button**: Background `#7C3AED`, teks putih, sudut rounded `10px`, efek hover transisi halus `0.2s ease`.
-* **Secondary / Outline Button**: Border `1px solid #E9E7F1`, background putih, teks `#242238`.
+* **Secondary / Outline Button**: Border `1px solid #E7E4EF`, background putih, teks `#221F33`.
 * **Danger Button**: Background transparan/merah muda lembut, teks `#F43F5E`, border halus untuk tindakan destruktif.
 
 ### Form Inputs
-* Border `1px solid #E9E7F1`, padding `10px 14px`, border-radius `8px`.
-* Focus Ring: `outline-color: #C4B5FD` (soft purple ring).
+* Border `1px solid #E7E4EF`, padding `10px 14px`, border-radius `9px`.
+* Focus Ring: `outline-color: #7C3AED` pada permukaan terang, `#C4B5FD` pada rail gelap.
 
 ### Modals & Dialogs
-* Latar belakang overlay redup (`rgba(0, 0, 0, 0.4)` dengan efek backdrop blur lembut).
-* Kontainer modal mengapung di tengah layar dengan animasi fade-in & scale lembut.
+* Overlay gelap transparan `#17132B80` tanpa blur.
+* Kontainer modal berada di tengah layar, dapat ditutup dengan tombol Tutup, klik overlay, atau tombol `Escape`.
+* Fokus keyboard terperangkap di dalam dialog selama modal terbuka.

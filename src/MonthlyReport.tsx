@@ -178,22 +178,23 @@ export default function MonthlyReport() {
     <div className="report-page">
       <div className="report-heading">
         <div>
-          <span className="eyebrow">ANALISIS KEUANGAN</span>
-          <h2>Laporan Bulanan</h2>
-          <p>Ringkasan pemasukan dan pengeluaran keuanganmu.</p>
+          <span className="eyebrow">Analisis keuangan</span>
+          <h2>Rekap {label}</h2>
+          <p>Ringkasan pemasukan dan pengeluaran pada bulan yang dipilih.</p>
         </div>
 
         <button
           className="primary"
+          type="button"
           onClick={exportReport}
           disabled={loading || !items.length}
         >
-          <Download size={17} /> Export CSV
+          <Download size={17} aria-hidden="true" /> Export CSV
         </button>
       </div>
 
       <div className="report-filter">
-        <CalendarDays size={18} />
+        <CalendarDays size={18} aria-hidden="true" />
         <label htmlFor="report-month">Pilih bulan</label>
         <input
           id="report-month"
@@ -203,14 +204,13 @@ export default function MonthlyReport() {
             if (e.target.value) setMonth(e.target.value)
           }}
         />
-        <span>{label}</span>
       </div>
 
       {error && <div className="alert error-alert">{error}</div>}
 
       {loading ? (
         <div className="empty-state">
-          <LoaderCircle className="spinner" />
+          <LoaderCircle className="spinner" aria-hidden="true" />
           Memuat laporan...
         </div>
       ) : (
@@ -219,7 +219,7 @@ export default function MonthlyReport() {
             <ReportStat label="Total Pemasukan" value={money(summary.income)} tone="green" />
             <ReportStat label="Total Pengeluaran" value={money(summary.expense)} tone="red" />
             <ReportStat label="Selisih Bulanan" value={money(summary.balance)} tone={summary.balance < 0 ? 'red' : 'purple'} />
-            <ReportStat label="Total Transaksi" value={String(items.length)} tone="blue" />
+            <ReportStat label="Total Transaksi" value={String(items.length)} tone="neutral" />
           </section>
 
           <section className="report-grid">
@@ -229,7 +229,7 @@ export default function MonthlyReport() {
                   <h3>Arus Kas Harian</h3>
                   <p>Pemasukan dan pengeluaran per hari</p>
                 </div>
-                <TrendingUp size={20} />
+                <TrendingUp size={20} aria-hidden="true" />
               </div>
 
               {items.length === 0 ? (
