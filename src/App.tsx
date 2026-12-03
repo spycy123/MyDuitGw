@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import {
-  ArrowDownCircle, ArrowLeftRight, ArrowUpCircle, CalendarDays,
-  Download, FileText, LayoutDashboard, LoaderCircle, LogOut, Pencil,
-  PiggyBank, Plus, Search, Target, Trash2, Wallet, X
-} from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import {
   Area, AreaChart, CartesianGrid, Cell, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis
@@ -45,8 +41,8 @@ const CATEGORIES = [
 ]
 
 const COLORS = [
-  '#8b5cf6', '#06b6d4', '#f59e0b', '#f43f5e',
-  '#10b981', '#6366f1', '#ec4899', '#64748b'
+  '#a34832', '#5d6b4e', '#b08a3e', '#7a7265',
+  '#8a4b3a', '#3f5d5a', '#9a7b5f', '#6d6659'
 ]
 
 const money = (n: number) =>
@@ -249,6 +245,7 @@ export default function App() {
     month: 'long',
     year: 'numeric'
   })
+  const monthName = new Date().toLocaleDateString('id-ID', { month: 'long' })
 
   const goalTotals = goals.reduce(
     (totals, goal) => ({
@@ -261,6 +258,32 @@ export default function App() {
     goalTotals.target > 0
       ? Math.min(100, (goalTotals.saved / goalTotals.target) * 100)
       : 0
+
+  const pageCopy: Record<Tab, { title: ReactNode; dek: string }> = {
+    dashboard: {
+      title: <>Buku kas, <em>{monthName}.</em></>,
+      dek: 'Pemasukan, pengeluaran, dan target dalam satu catatan.'
+    },
+    transactions: {
+      title: <>Semua <em>transaksi.</em></>,
+      dek: 'Cari, saring, dan kelola setiap catatan keuangan.'
+    },
+    savings: {
+      title: <>Target yang <em>berarti.</em></>,
+      dek: 'Kumpulkan sedikit demi sedikit, tanpa kehilangan arah.'
+    },
+    reports: {
+      title: <>Rekap <em>bulanan.</em></>,
+      dek: 'Baca ulang bulan yang sudah berjalan.'
+    }
+  }
+
+  const folio = {
+    dashboard: '01',
+    transactions: '02',
+    savings: '03',
+    reports: '04'
+  }[tab]
 
   const expensesByCategory = useMemo(() => {
     const map = new Map<string, number>()
@@ -321,6 +344,8 @@ export default function App() {
       setError(e.message)
     } else {
       setTab('dashboard')
+      setEmail('')
+      setPassword('')
       setNotice('Berhasil logout.')
     }
   }
@@ -559,9 +584,9 @@ export default function App() {
     return (
       <div className="auth-layout">
         <div className="auth-decoration">
-          <div className="brand-mark"><Wallet size={27} aria-hidden="true" /></div>
-          <span className="eyebrow">ATUR UANG, ATUR MASA DEPAN</span>
-          <h1>Keuangan lebih rapi, hidup lebih tenang.</h1>
+          <div className="wordmark auth-wordmark">myduit<span>gw</span><sup>®</sup></div>
+          <span className="eyebrow">Buku kas pribadi / 2026</span>
+          <h1>Keuangan lebih rapi,<br />hidup lebih <em>tenang.</em></h1>
           <p>
             Catat pemasukan, kendalikan pengeluaran, dan wujudkan target
             tabunganmu dalam satu tempat.
@@ -575,16 +600,17 @@ export default function App() {
 
         <div className="auth-form-wrap">
           <form className="auth-card" onSubmit={authSubmit}>
-            <div className="brand-mark small"><Wallet size={22} aria-hidden="true" /></div>
-            <h2>{authMode === 'login' ? 'Selamat datang!' : 'Buat akun baru'}</h2>
+            <div className="wordmark auth-mobile-wordmark">myduit<span>gw</span><sup>®</sup></div>
+            <span className="eyebrow">Akun pribadi</span>
+            <h2>{authMode === 'login' ? 'Selamat datang.' : 'Buat akun baru.'}</h2>
             <p className="muted">
               {authMode === 'login'
                 ? 'Masuk untuk mengelola keuanganmu.'
                 : 'Daftar untuk mulai mengatur keuangan.'}
             </p>
 
-            {error && <div className="alert error-alert">{error}</div>}
-            {notice && <div className="alert success-alert">{notice}</div>}
+            {error && <div className="alert error-alert" role="alert">{error}</div>}
+            {notice && <div className="alert success-alert" role="status">{notice}</div>}
 
             <label htmlFor="auth-email">Email</label>
             <input
@@ -638,145 +664,105 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-mark"><Wallet size={22} aria-hidden="true" /></div>
-          <div>
-            <b>MyDuit<span className="brand-highlight">Gw</span></b>
-            <span className="brand-tagline">Buku kas pribadi</span>
-          </div>
-        </div>
+    <div className="app-shell" id="top">
+      <header className="masthead">
+        <button
+          className="wordmark"
+          type="button"
+          onClick={() => setTab('dashboard')}
+          aria-label="MyDuitGw, buka dashboard"
+        >
+          myduit<span>gw</span><sup>®</sup>
+        </button>
 
-        <div className="sidebar-balance">
-          <div className="balance-head">
-            <span>Arus kas {monthLabel}</span>
-            <span className={`balance-state ${monthNet < 0 ? 'negative' : ''}`}>
-              {monthNet < 0 ? 'Defisit' : monthNet > 0 ? 'Surplus' : 'Seimbang'}
-            </span>
-          </div>
-          <strong title={money(monthNet)}>{money(monthNet)}</strong>
-          <div className="balance-split">
-            <div>
-              <small><i /> Masuk</small>
-              <b title={money(currentMonth.Pemasukan)}>{money(currentMonth.Pemasukan)}</b>
-            </div>
-            <div className="out">
-              <small><i /> Keluar</small>
-              <b title={money(currentMonth.Pengeluaran)}>{money(currentMonth.Pengeluaran)}</b>
-            </div>
-          </div>
-        </div>
-
-        <p className="nav-label">Menu</p>
-        <nav className="side-nav" aria-label="Navigasi utama">
+        <nav className="site-nav" aria-label="Navigasi utama">
           <button
             type="button"
-            className={tab === 'dashboard' ? 'active' : ''}
+            className={tab === 'dashboard' ? 'nav-link active' : 'nav-link'}
             aria-current={tab === 'dashboard' ? 'page' : undefined}
             onClick={() => setTab('dashboard')}
           >
-            <LayoutDashboard size={19} aria-hidden="true" />
-            <span>Dashboard</span>
+            Dashboard
           </button>
           <button
             type="button"
-            className={tab === 'transactions' ? 'active' : ''}
+            className={tab === 'transactions' ? 'nav-link active' : 'nav-link'}
             aria-current={tab === 'transactions' ? 'page' : undefined}
             onClick={() => setTab('transactions')}
           >
-            <ArrowLeftRight size={19} aria-hidden="true" />
-            <span>Transaksi</span>
+            Transaksi
           </button>
           <button
             type="button"
-            className={tab === 'savings' ? 'active' : ''}
+            className={tab === 'savings' ? 'nav-link active' : 'nav-link'}
             aria-current={tab === 'savings' ? 'page' : undefined}
             onClick={() => setTab('savings')}
           >
-            <PiggyBank size={19} aria-hidden="true" />
-            <span>Target Tabungan</span>
-            {goals.length > 0 && <span className="nav-count" aria-hidden="true">{goals.length}</span>}
+            Tabungan
+            {goals.length > 0 && <sup className="nav-count" aria-hidden="true">{goals.length}</sup>}
           </button>
           <button
             type="button"
-            className={tab === 'reports' ? 'active' : ''}
+            className={tab === 'reports' ? 'nav-link active' : 'nav-link'}
             aria-current={tab === 'reports' ? 'page' : undefined}
             onClick={() => setTab('reports')}
           >
-            <FileText size={19} aria-hidden="true" />
-            <span>Laporan Bulanan</span>
+            Laporan
           </button>
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-user">
-            <div className="user-avatar">{session.user.email?.charAt(0).toUpperCase() || 'U'}</div>
-            <div className="user-info">
-              <b>Akun Saya</b>
-              <span title={session.user.email}>{session.user.email}</span>
-            </div>
+        <div className="masthead-meta">
+          <span className="issue-label">Buku kas pribadi · {monthLabel}</span>
+          <div className="masthead-account">
+            <span className="account-email" title={session.user.email}>{session.user.email}</span>
+            <button className="logout-link" type="button" onClick={() => void logout()}>
+              Keluar
+            </button>
           </div>
-          <button
-            className="logout-button"
-            type="button"
-            onClick={() => void logout()}
-            aria-label="Keluar dari akun"
-          >
-            <LogOut size={17} aria-hidden="true" />
-            <span>Keluar</span>
-          </button>
         </div>
-      </aside>
+      </header>
 
       <main className="main-area">
         <header className="topbar">
-          <div>
-            <span className="eyebrow">Buku kas pribadi</span>
-            <h1>
-              {tab === 'dashboard'
-                ? 'Dashboard'
-                : tab === 'transactions'
-                  ? 'Transaksi'
-                  : tab === 'savings'
-                    ? 'Target Tabungan'
-                    : 'Laporan Bulanan'}
-            </h1>
+          <div className="topbar-copy">
+            <span className="eyebrow">Buku kas pribadi / {dateLabel(today())}</span>
+            <h1>{pageCopy[tab].title}</h1>
+            <p className="page-dek">{pageCopy[tab].dek}</p>
           </div>
           <div className="topbar-actions">
-            <span className="today-label"><CalendarDays size={16} aria-hidden="true" /> {dateLabel(today())}</span>
+            <span className="aside-index">FOLIO {folio}</span>
+            <span className="aside-rule" aria-hidden="true" />
             {tab === 'savings' ? (
-              <button className="primary" type="button" onClick={newGoal}><Plus size={17} aria-hidden="true" /> Tambah Target</button>
+              <button className="primary" type="button" onClick={newGoal}><span aria-hidden="true">+</span> Tambah Target</button>
             ) : (
-              <button className="primary" type="button" onClick={newTx}><Plus size={17} aria-hidden="true" /> Tambah Transaksi</button>
+              <button className="primary" type="button" onClick={newTx}><span aria-hidden="true">+</span> Tambah Transaksi</button>
             )}
           </div>
         </header>
 
         {error && (
-          <div className="alert error-alert page-alert">
+          <div className="alert error-alert page-alert" role="alert">
             <span>{error}</span>
-            <button className="icon-btn" type="button" onClick={() => setError('')} aria-label="Tutup pesan kesalahan"><X size={17} aria-hidden="true" /></button>
+            <button className="icon-btn" type="button" onClick={() => setError('')} aria-label="Tutup pesan kesalahan"><span aria-hidden="true">×</span></button>
           </div>
         )}
 
         {notice && (
-          <div className="alert success-alert page-alert">
+          <div className="alert success-alert page-alert" role="status">
             <span>{notice}</span>
-            <button className="icon-btn" type="button" onClick={() => setNotice('')} aria-label="Tutup pesan"><X size={17} aria-hidden="true" /></button>
+            <button className="icon-btn" type="button" onClick={() => setNotice('')} aria-label="Tutup pesan"><span aria-hidden="true">×</span></button>
           </div>
         )}
 
         {loading && (
-          <div className="loading-line"><LoaderCircle size={16} className="spinner" aria-hidden="true" /> Memuat data...</div>
+          <div className="loading-line" role="status"><LoaderCircle size={16} className="spinner" aria-hidden="true" /> Memuat data...</div>
         )}
 
         {tab === 'dashboard' && (
           <div className="content-stack">
             <section className="month-band">
               <div className="month-band-copy">
-                <span className="month-band-label">Bulan ini</span>
-                <h2>Arus kas {monthLabel}</h2>
+                <span className="month-band-label">Bulan berjalan</span>
                 <p>Selisih pemasukan dan pengeluaran bulan berjalan, dihitung dari transaksi yang sudah dicatat.</p>
               </div>
               <div className="month-band-figure">
@@ -790,10 +776,10 @@ export default function App() {
             </section>
 
             <section className="stats-grid">
-              <Stat label="Saldo Bersih" value={money(summary.balance)} icon={<Wallet size={20} />} tone="purple" />
-              <Stat label="Total Pemasukan" value={money(summary.income)} icon={<ArrowDownCircle size={20} />} tone="green" />
-              <Stat label="Total Pengeluaran" value={money(summary.expense)} icon={<ArrowUpCircle size={20} />} tone="red" />
-              <Stat label="Target Tabungan" value={String(goals.length)} icon={<Target size={20} />} tone="neutral" />
+              <Stat label="Saldo Bersih" value={money(summary.balance)} tone="ink" />
+              <Stat label="Total Pemasukan" value={money(summary.income)} tone="income" />
+              <Stat label="Total Pengeluaran" value={money(summary.expense)} tone="expense" />
+              <Stat label="Target Tabungan" value={String(goals.length)} tone="neutral" />
             </section>
 
             <section className="charts-grid">
@@ -804,25 +790,26 @@ export default function App() {
                     <AreaChart data={monthly} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#10b981" stopOpacity={0.25} />
-                          <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#5d6b4e" stopOpacity={0.24} />
+                          <stop offset="100%" stopColor="#5d6b4e" stopOpacity={0} />
                         </linearGradient>
                         <linearGradient id="expenseFill" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#f43f5e" stopOpacity={0.2} />
-                          <stop offset="100%" stopColor="#f43f5e" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#a34832" stopOpacity={0.2} />
+                          <stop offset="100%" stopColor="#a34832" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="month" axisLine={false} tickLine={false} />
+                      <CartesianGrid stroke="#e3dbcd" strokeDasharray="2 4" vertical={false} />
+                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#6a6559', fontSize: 10 }} />
                       <YAxis
                         axisLine={false}
                         tickLine={false}
                         width={55}
+                        tick={{ fill: '#6a6559', fontSize: 10 }}
                         tickFormatter={v => v >= 1000000 ? `${Math.round(v / 1000000)}jt` : v >= 1000 ? `${Math.round(v / 1000)}rb` : String(v)}
                       />
-                      <Tooltip formatter={v => money(Number(v))} />
-                      <Area dataKey="Pemasukan" stroke="#10b981" fill="url(#incomeFill)" strokeWidth={2} />
-                      <Area dataKey="Pengeluaran" stroke="#f43f5e" fill="url(#expenseFill)" strokeWidth={2} />
+                      <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: '#f4f0e7', border: '1px solid #b9af9f', borderRadius: 0, fontSize: 12 }} />
+                      <Area dataKey="Pemasukan" stroke="#5d6b4e" fill="url(#incomeFill)" strokeWidth={1.6} isAnimationActive={false} />
+                      <Area dataKey="Pengeluaran" stroke="#a34832" fill="url(#expenseFill)" strokeWidth={1.6} isAnimationActive={false} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -841,15 +828,16 @@ export default function App() {
                             data={expensesByCategory}
                             dataKey="value"
                             nameKey="name"
-                            innerRadius="55%"
-                            outerRadius="80%"
+                            innerRadius="60%"
+                            outerRadius="88%"
                             paddingAngle={3}
+                            isAnimationActive={false}
                           >
                             {expensesByCategory.map((v, i) => (
                               <Cell key={v.name} fill={COLORS[i % COLORS.length]} />
                             ))}
                           </Pie>
-                          <Tooltip formatter={v => money(Number(v))} />
+                          <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: '#f4f0e7', border: '1px solid #b9af9f', borderRadius: 0, fontSize: 12 }} />
                         </PieChart>
                       </ResponsiveContainer>
                     </div>
@@ -880,9 +868,10 @@ export default function App() {
         {tab === 'transactions' && (
           <div className="content-stack">
             <section className="stats-grid">
-              <Stat label="Total Pemasukan" value={money(summary.income)} tone="green" />
-              <Stat label="Total Pengeluaran" value={money(summary.expense)} tone="red" />
-              <Stat label="Transaksi Ditampilkan" value={String(filtered.length)} tone="purple" />
+              <Stat label="Saldo Bersih" value={money(summary.balance)} tone="ink" />
+              <Stat label="Total Pemasukan" value={money(summary.income)} tone="income" />
+              <Stat label="Total Pengeluaran" value={money(summary.expense)} tone="expense" />
+              <Stat label="Transaksi Ditampilkan" value={String(filtered.length)} tone="ink" />
             </section>
 
             <section className="panel">
@@ -891,7 +880,7 @@ export default function App() {
                 subtitle="Kelola pemasukan dan pengeluaran"
                 action={
                   <button className="secondary" onClick={() => exportCsv(filtered, `transaksi-${today()}.csv`)} disabled={!filtered.length}>
-                    <Download size={16} aria-hidden="true" /> Export CSV
+                    <span aria-hidden="true">↓</span> Export CSV
                   </button>
                 }
               />
@@ -900,7 +889,7 @@ export default function App() {
                 <div className="filter-field search-field">
                   <label htmlFor="tx-search">Cari</label>
                   <div className="search-box">
-                    <Search size={16} aria-hidden="true" />
+                    <span aria-hidden="true">↳</span>
                     <input id="tx-search" placeholder="Nama atau kategori..." value={search} onChange={e => setSearch(e.target.value)} />
                   </div>
                 </div>
@@ -927,7 +916,6 @@ export default function App() {
                 <div className="filter-field">
                   <label htmlFor="tx-month">Bulan</label>
                   <div className="month-input">
-                    <CalendarDays size={16} aria-hidden="true" />
                     <input id="tx-month" type="month" value={monthFilter} onChange={e => setMonthFilter(e.target.value)} />
                   </div>
                 </div>
@@ -949,9 +937,6 @@ export default function App() {
           <div className="content-stack">
             {goals.length > 0 && (
               <section className="savings-banner">
-                <div className="savings-banner-icon">
-                  <Target size={26} aria-hidden="true" />
-                </div>
                 <div className="savings-banner-copy">
                   <span>Tabungan terkumpul</span>
                   <h2>{money(goalTotals.saved)}</h2>
@@ -971,14 +956,14 @@ export default function App() {
 
             {goals.length === 0 ? (
               <section className="panel empty-goals">
-                <PiggyBank size={42} aria-hidden="true" />
+                <span className="overline">Belum ada arsip target</span>
                 <h2>Belum ada target tabungan</h2>
                 <p>Buat target pertamamu dan pantau perkembangannya.</p>
-                <button className="primary" type="button" onClick={newGoal}><Plus size={17} aria-hidden="true" /> Buat Target</button>
+                <button className="primary" type="button" onClick={newGoal}><span aria-hidden="true">+</span> Buat Target</button>
               </section>
             ) : (
               <section className="goals-grid">
-                {goals.map(g => {
+                {goals.map((g, index) => {
                   const target = Number(g.target_amount)
                   const saved = Number(g.saved_amount)
                   const progress = target > 0 ? Math.min(100, saved / target * 100) : 0
@@ -986,15 +971,15 @@ export default function App() {
                   return (
                     <article className="panel goal-card" key={g.id}>
                       <div className="goal-top">
-                        <div className="goal-icon"><PiggyBank aria-hidden="true" /></div>
+                        <span className="goal-index">{String(index + 1).padStart(2, '0')}</span>
                         <div className="row-actions">
-                          <button className="icon-btn" onClick={() => editGoalForm(g)} aria-label="Edit target"><Pencil size={16} aria-hidden="true" /></button>
-                          <button className="icon-btn danger" onClick={() => void deleteGoal(g)} aria-label="Hapus target"><Trash2 size={16} aria-hidden="true" /></button>
+                          <button className="row-action" onClick={() => editGoalForm(g)} aria-label={`Edit target ${g.title}`}>Edit</button>
+                          <button className="row-action danger" onClick={() => void deleteGoal(g)} aria-label={`Hapus target ${g.title}`}>Hapus</button>
                         </div>
                       </div>
 
                       <h3>{g.title}</h3>
-                      {g.deadline && <p className="muted"><CalendarDays size={14} aria-hidden="true" /> Target: {dateLabel(g.deadline)}</p>}
+                      {g.deadline && <p className="muted">Target: {dateLabel(g.deadline)}</p>}
 
                       <div className="progress-label"><span>Progress</span><b>{progress.toFixed(1)}%</b></div>
                       <div className="progress-track"><div style={{ width: `${progress}%` }} /></div>
@@ -1014,7 +999,7 @@ export default function App() {
                           setContributeAmount('')
                         }}
                       >
-                        <Plus size={16} aria-hidden="true" /> Tambah Tabungan
+                        <span aria-hidden="true">+</span> Tambah Tabungan
                       </button>
                     </article>
                   )
@@ -1046,8 +1031,8 @@ export default function App() {
             <label htmlFor="tx-amount">Nominal (Rp)</label>
             <input id="tx-amount" type="number" min="1" step="1" value={amount} onChange={e => setAmount(e.target.value)} required placeholder="150000" />
 
-            <label htmlFor="tx-category">Kategori</label>
-            <select id="tx-category" value={category} onChange={e => setCategory(e.target.value)}>
+            <label htmlFor="tx-form-category">Kategori</label>
+            <select id="tx-form-category" value={category} onChange={e => setCategory(e.target.value)}>
               {CATEGORIES.map(c => <option key={c}>{c}</option>)}
             </select>
 
@@ -1107,18 +1092,23 @@ export default function App() {
           </form>
         </Modal>
       )}
+
+      <footer className="site-footer">
+        <a className="wordmark footer-wordmark" href="#top" aria-label="MyDuitGw, kembali ke atas">
+          myduit<span>gw</span><sup>®</sup>
+        </a>
+        <p>Buku kas pribadi · {new Date().getFullYear()}</p>
+        <a className="footer-top" href="#top">Kembali ke atas ↑</a>
+      </footer>
     </div>
   )
 }
 
-function Stat({ label, value, icon, tone }: { label: string; value: string; icon?: ReactNode; tone: string }) {
+function Stat({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <article className="stat-card">
-      <div className="stat-top">
-        <span>{label}</span>
-        {icon && <div className={`stat-icon ${tone}`} aria-hidden="true">{icon}</div>}
-      </div>
-      <strong>{value}</strong>
+      <span>{label}</span>
+      <strong className={tone}>{value}</strong>
     </article>
   )
 }
@@ -1169,8 +1159,8 @@ function TransactionTable({
               <td className={`right amount cell-amount ${t.type}`}>{t.type === 'income' ? '+' : '−'}{money(Number(t.amount))}</td>
               <td className="cell-actions">
                 <div className="row-actions">
-                  <button className="icon-btn" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`}><Pencil size={15} aria-hidden="true" /></button>
-                  <button className="icon-btn danger" onClick={() => onDelete(t)} aria-label={`Hapus ${t.title}`}><Trash2 size={15} aria-hidden="true" /></button>
+                  <button className="row-action" onClick={() => onEdit(t)} aria-label={`Edit ${t.title}`}>Edit</button>
+                  <button className="row-action danger" onClick={() => onDelete(t)} aria-label={`Hapus ${t.title}`}>Hapus</button>
                 </div>
               </td>
             </tr>
@@ -1250,8 +1240,8 @@ function Modal({
         aria-labelledby="modal-title"
       >
         <div className="modal-heading">
-          <div><h3 id="modal-title">{title}</h3><p>{subtitle}</p></div>
-          <button className="icon-btn" type="button" onClick={onClose} aria-label="Tutup"><X size={19} aria-hidden="true" /></button>
+          <div><h2 id="modal-title">{title}</h2><p>{subtitle}</p></div>
+          <button className="icon-btn" type="button" onClick={onClose} aria-label="Tutup"><span aria-hidden="true">×</span></button>
         </div>
         {children}
       </section>

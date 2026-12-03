@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  CalendarDays,
-  Download,
-  LoaderCircle,
-  TrendingUp
-} from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -31,8 +26,8 @@ type Transaction = {
 }
 
 const COLORS = [
-  '#8b5cf6', '#06b6d4', '#f59e0b', '#f43f5e',
-  '#10b981', '#6366f1', '#ec4899', '#64748b'
+  '#a34832', '#5d6b4e', '#b08a3e', '#7a7265',
+  '#8a4b3a', '#3f5d5a', '#9a7b5f', '#6d6659'
 ]
 
 const money = (n: number) =>
@@ -176,49 +171,42 @@ export default function MonthlyReport() {
 
   return (
     <div className="report-page">
-      <div className="report-heading">
-        <div>
-          <span className="eyebrow">Analisis keuangan</span>
-          <h2>Rekap {label}</h2>
-          <p>Ringkasan pemasukan dan pengeluaran pada bulan yang dipilih.</p>
+      <div className="report-toolbar">
+        <div className="report-filter">
+          <label htmlFor="report-month">Periode laporan</label>
+          <input
+            id="report-month"
+            type="month"
+            value={month}
+            onChange={e => {
+              if (e.target.value) setMonth(e.target.value)
+            }}
+          />
         </div>
 
         <button
-          className="primary"
+          className="secondary"
           type="button"
           onClick={exportReport}
           disabled={loading || !items.length}
         >
-          <Download size={17} aria-hidden="true" /> Export CSV
+          <span aria-hidden="true">↓</span> Export CSV
         </button>
       </div>
 
-      <div className="report-filter">
-        <CalendarDays size={18} aria-hidden="true" />
-        <label htmlFor="report-month">Pilih bulan</label>
-        <input
-          id="report-month"
-          type="month"
-          value={month}
-          onChange={e => {
-            if (e.target.value) setMonth(e.target.value)
-          }}
-        />
-      </div>
-
-      {error && <div className="alert error-alert">{error}</div>}
+      {error && <div className="alert error-alert" role="alert">{error}</div>}
 
       {loading ? (
-        <div className="empty-state">
+        <div className="empty-state" role="status">
           <LoaderCircle className="spinner" aria-hidden="true" />
           Memuat laporan...
         </div>
       ) : (
         <>
           <section className="report-stats">
-            <ReportStat label="Total Pemasukan" value={money(summary.income)} tone="green" />
-            <ReportStat label="Total Pengeluaran" value={money(summary.expense)} tone="red" />
-            <ReportStat label="Selisih Bulanan" value={money(summary.balance)} tone={summary.balance < 0 ? 'red' : 'purple'} />
+            <ReportStat label="Total Pemasukan" value={money(summary.income)} tone="income" />
+            <ReportStat label="Total Pengeluaran" value={money(summary.expense)} tone="expense" />
+            <ReportStat label="Selisih Bulanan" value={money(summary.balance)} tone={summary.balance < 0 ? 'expense' : 'ink'} />
             <ReportStat label="Total Transaksi" value={String(items.length)} tone="neutral" />
           </section>
 
@@ -229,7 +217,6 @@ export default function MonthlyReport() {
                   <h3>Arus Kas Harian</h3>
                   <p>Pemasukan dan pengeluaran per hari</p>
                 </div>
-                <TrendingUp size={20} aria-hidden="true" />
               </div>
 
               {items.length === 0 ? (
@@ -238,10 +225,13 @@ export default function MonthlyReport() {
                 <div className="report-bar-chart">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={daily}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="day" interval={2} />
+                      <CartesianGrid stroke="#e3dbcd" strokeDasharray="2 4" vertical={false} />
+                      <XAxis dataKey="day" interval={2} axisLine={false} tickLine={false} tick={{ fill: '#6a6559', fontSize: 10 }} />
                       <YAxis
                         width={60}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{ fill: '#6a6559', fontSize: 10 }}
                         tickFormatter={(v: number) =>
                           v >= 1000000
                             ? `${(v / 1000000).toFixed(1)}jt`
@@ -250,10 +240,10 @@ export default function MonthlyReport() {
                               : String(v)
                         }
                       />
-                      <Tooltip formatter={v => money(Number(v))} />
-                      <Legend />
-                      <Bar dataKey="Pemasukan" fill="#10b981" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="Pengeluaran" fill="#f43f5e" radius={[4, 4, 0, 0]} />
+                      <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: '#f4f0e7', border: '1px solid #b9af9f', borderRadius: 0, fontSize: 12 }} />
+                      <Legend wrapperStyle={{ fontSize: 10, color: '#6a6559' }} />
+                      <Bar dataKey="Pemasukan" fill="#5d6b4e" isAnimationActive={false} />
+                      <Bar dataKey="Pengeluaran" fill="#a34832" isAnimationActive={false} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -279,16 +269,16 @@ export default function MonthlyReport() {
                           data={categories}
                           dataKey="value"
                           nameKey="name"
-                          innerRadius="55%"
-                          outerRadius="78%"
+                          innerRadius="58%"
+                          outerRadius="86%"
                           paddingAngle={3}
+                          isAnimationActive={false}
                         >
                           {categories.map((c, i) => (
                             <Cell key={c.name} fill={COLORS[i % COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip formatter={v => money(Number(v))} />
-                        <Legend />
+                        <Tooltip formatter={v => money(Number(v))} contentStyle={{ background: '#f4f0e7', border: '1px solid #b9af9f', borderRadius: 0, fontSize: 12 }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -336,15 +326,20 @@ export default function MonthlyReport() {
                       .sort((a, b) => b.transaction_date.localeCompare(a.transaction_date))
                       .map(t => (
                         <tr key={t.id}>
-                          <td>{dateLabel(t.transaction_date)}</td>
-                          <td className="strong-cell">{t.title}</td>
-                          <td>{t.category}</td>
-                          <td>
+                          <td className="cell-date">{dateLabel(t.transaction_date)}</td>
+                          <td className="strong-cell cell-title">
+                            <span className="tx-title">{t.title}</span>
+                            <span className="tx-meta">
+                              {dateLabel(t.transaction_date)} · {t.category} · {t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
+                            </span>
+                          </td>
+                          <td className="cell-category">{t.category}</td>
+                          <td className="cell-type">
                             <span className={`type-badge ${t.type}`}>
                               {t.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}
                             </span>
                           </td>
-                          <td className={`right amount ${t.type}`}>
+                          <td className={`right amount cell-amount ${t.type}`}>
                             {t.type === 'income' ? '+' : '−'}{money(Number(t.amount))}
                           </td>
                         </tr>
