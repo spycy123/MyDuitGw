@@ -14,7 +14,6 @@ import {
   YAxis
 } from 'recharts'
 import { supabase } from './lib/supabase'
-import { downloadCsv } from './lib/csv'
 
 type Transaction = {
   id: string
@@ -146,27 +145,24 @@ export default function MonthlyReport() {
     { month: 'long', year: 'numeric' }
   )
 
-  function exportReport() {
-    const rows = [
-      ['Laporan Keuangan Bulanan', label],
-      [],
-      ['Ringkasan', 'Jumlah'],
-      ['Total Pemasukan', summary.income],
-      ['Total Pengeluaran', summary.expense],
-      ['Selisih', summary.balance],
-      ['Jumlah Transaksi', items.length],
-      [],
-      ['Tanggal', 'Nama Transaksi', 'Kategori', 'Jenis', 'Nominal'],
-      ...items.map(t => [
-        t.transaction_date,
-        t.title,
-        t.category,
-        t.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
-        t.amount
-      ])
-    ]
+  async function exportPdf() {
+    setError('')
 
-    downloadCsv(`laporan-keuangan-${month}.csv`, rows)
+    try {
+      // jsPDF dimuat saat dibutuhkan agar bundle awal tetap ringan.
+      const { downloadReportPdf } = await import('./lib/reportPdf')
+
+      downloadReportPdf({
+        monthLabel: label,
+        generatedAt: new Date(),
+        items,
+        income: summary.income,
+        expense: summary.expense,
+        filename: `struk-laporan-${month}.pdf`
+      })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Gagal membuat PDF laporan.')
+    }
   }
 
   return (
@@ -187,10 +183,11 @@ export default function MonthlyReport() {
         <button
           className="secondary"
           type="button"
-          onClick={exportReport}
+          onClick={() => void exportPdf()}
           disabled={loading || !items.length}
+          title="Unduh laporan bulan ini sebagai PDF siap cetak"
         >
-          <span aria-hidden="true">↓</span> Export CSV
+          <span aria-hidden="true">↓</span> Export PDF
         </button>
       </div>
 
